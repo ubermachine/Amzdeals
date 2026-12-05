@@ -335,6 +335,9 @@ def parse_search_results(html: str) -> list[dict]:
                 "badge": badge,
             }
         )
+        
+    
+    print("length of products fetched:", len(products))
 
     # Calculate median discount
     valid_discounts = [

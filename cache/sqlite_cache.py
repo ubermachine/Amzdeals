@@ -19,7 +19,7 @@ def make_cache_key(
     query_search: QuerySearchDto
 ) -> str:
     """Generate a deterministic SHA256 cache key from search parameters."""
-    raw = f"{query_search.query.lower().strip()}:{query_search.min_discount}:{query_search.max_discount}:{query_search.page}:{query_search.category}:{query_search.min_price}:{query_search.max_price}:{query_search.min_rating}:{query_search.max_rating}:{query_search.sort_by}"
+    raw = f"{query_search.query.lower().strip()}:{query_search.min_discount}:{query_search.max_discount}:{query_search.page}:{query_search.min_price}:{query_search.max_price}:{query_search.min_rating}:{query_search.sort_by}"
     return hashlib.sha256(raw.encode()).hexdigest()
 
 
