@@ -242,8 +242,8 @@ code {
   margin-top: 20px !important;
 }
 
-.card-title.fs-17{
-  font-size: 17px !important;
+.card-title .fs-17{
+  font-size: 14px !important;
 }
 
 .rating-text{
@@ -264,4 +264,200 @@ code {
   border: 1px solid #237a50 !important;
   font-size: 12px !important;
   font-weight: 700 !important;
+  padding: 10px;
+  border-radius: 8px;
+  text-align: center;
+}
+
+.product-image-container {
+    background: linear-gradient(
+    180deg,
+    #f8f8f8 0%,
+    #eef3e9 25%
+  );
+    width: 270px;
+    height: 200px;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+    display: flex;
+}
+
+.prod-image{
+  width: 200px !important;
+}
+
+.prod-tile{
+  max-height: 400px !important;
+}
+
+.tooltip-text {
+    visibility: hidden;
+    width: 200px;
+    background-color: black;
+    color: #fff;
+    text-align: center;
+    border-radius: 6px;
+    padding: 5px 0;
+    position: absolute;
+    left: 20px;
+    z-index: 1;
+    font-size: 12px;
+}
+
+.card-title:hover .tooltip-text {
+  visibility: visible;
+}
+
+.store-nav{
+  text-decoration: none;
+  color: #237a50;
+}
+
+.empty-div{
+  padding: 30px;
+  background-color: #ffffff;
+}
+
+.br-12{
+  border-radius: 12px !important;
+  max-height: 300px !important;
+  margin-left: 20px !important;
+}
+
+.search-icon{
+  background-color: #e6efdf;
+  padding: 10px;
+  border-radius: 14px;
+}
+
+.bounce-loader {
+  position: relative;
+  top: 70% !important;
+  left: 50% !important;
+  transform: translate(-50%, -50%) !important;
+  z-index: 9999 !important;
+  color: "blue" !important;
+}
+
+.intro-span{
+  font-size: 11px;
+  color: #237a50;
+  font-weight: bold;
+}
+
+.deal-params{
+  background-color: #ffffff;
+  border-radius: 14px;
+  padding: 20px;
+}
+
+.category-pill-bar {
+    display: flex;
+    gap: 0.75rem;
+    overflow-x: auto;
+    padding: 0.5rem 0 1.5rem 0;
+    scrollbar-width: thin;
+    scrollbar-color: #237a50 transparent;
+}
+
+.category-pill {
+    flex-shrink: 0;
+    width: auto;
+    border: 1px solid #237a50;
+    border-radius: 24px;
+    padding: 0.6rem 1.4rem;
+    font-size: 0.9rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: var(--transition);
+    font-family: var(--font-family);
+    white-space: nowrap;
+}
+
+.category-pill.active {
+    background: #237a50;
+    color: white;
+    border-color: #237a50;
+}
+
+.sort-wrapper, .price-wrapper {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    flex-wrap: wrap;
+}
+
+.sort-text{
+  color: #6b7770;
+  text-transform: uppercase !important;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.sort-pills, .price-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    align-items: center;
+}
+
+.sort-pill.active, .price-pill.active {
+    background: #eef3e9;
+    color: #237a50;
+    border-color: #237a50;
+    font-weight: 600;
+}
+
+.sort-pill, .price-pill {
+    background: #f7f5f9;
+    color: var(--text-secondary)
+#a0a0b0
+;
+    border: 1px solid #237a50;
+    border-radius: 20px;
+    padding: 0.35rem 0.85rem;
+    font-size: 0.82rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: var(--transition);
+    font-family: var(--font-family);
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    user-select: none;
+    width: auto;
+}
+
+.deal-header{
+  font-size: 24px;
+}
+
+.discount-badge {
+    position: absolute;
+    top: 1rem;
+    right: 1rem;
+    background-color: #daf77a !important;
+    color: white;
+    font-weight: 700;
+    font-size: 0.9rem;
+    padding: 0.4rem 0.8rem;
+    border-radius: 20px;
+    z-index: 2;
+}
+
+.deal-score-badge {
+    position: absolute;
+    top: 1rem;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 0.85rem;
+    background-color: #000;
+    color: white;
+    z-index: 2;
 }

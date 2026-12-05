@@ -371,6 +371,9 @@ def parse_search_results(html: str, query: str) -> list[dict]:
                 "badge": badge,
             }
         )
+        
+    
+    print("length of products fetched:", len(products))
 
     # Calculate median discount
     valid_discounts = [
@@ -439,6 +442,8 @@ def parse_search_results(html: str, query: str) -> list[dict]:
     )
 
     top_products = scores[:10]
+
+    print("length of products:", len(top_products))
     
     avg_score = statistics.mean([
     calculate_score(p["product"], p["score"])

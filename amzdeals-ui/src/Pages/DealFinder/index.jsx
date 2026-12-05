@@ -18,9 +18,10 @@ import ButtonGroup from '@mui/material/ButtonGroup';
 
 import { FiGrid } from "react-icons/fi";
 import { IoIosList } from "react-icons/io";
-import Pagination from '@mui/material/Pagination';
-import Rating from '@mui/material/Rating';
-import { useEffect } from "react";
+import { useEffect} from "react";
+import ProductTile from '../../Components/ProductTile';
+import { BounceLoader } from "react-spinners"
+import { IoSearchOutline } from "react-icons/io5";
 
 export default function DealFinder() {
 
@@ -95,15 +96,10 @@ export default function DealFinder() {
   });
 
   const [keyword, setKeyword] = React.useState("");
-  const [page, setPage] = React.useState(1);
   const [data, setData] = React.useState(null);
-
   const { four, three } = rating;
-  
+  const [loading, setLoading] = React.useState(false);
 
-  const handlePageChange = (event, value) => {
-    setPage(value);
-  };
 
 
   const handleRatingsChange = (event) => {
@@ -117,30 +113,58 @@ export default function DealFinder() {
     setDiscount(event.target.value);
   };
 
+  const fetchDiscount = (discount) => {
+    
+    console.log("Discount:", discount);
+    
+    switch (discount) {
+      case "any":
+        return 0;
+      case "10-25":
+        return 10;
+      case "25-50":
+        return 25;
+      case "50+":
+        return 50;
+      default:
+        return 0;
+    }
+  }
+
+
   const fetchProducts = async () => {
+    setLoading(true);
     try {
       const params = new URLSearchParams({
         query: keyword,
-        min_discount: 10,
-        page: page,
+        min_discount: fetchDiscount(discount),
+        max_discount: 99,
+        page: 1,
         min_price: value[0],
         max_price: value[1],
-        min_rating: three ? 3 : 4
+        min_rating: three ? 3 : 4,
+        sort_by: "bestsellers"
       });
 
-      fetch(`https://localhost:8000/api/search?${params}`, {
+      console.log(`https://localhost:8000/api/search?${params}`)
+
+      await fetch(`https://localhost:8000/api/search?${params}`, {
         method: 'GET'
       })
         .then(response => response.json())
         .then(json => setData(json))
         .catch(error => console.error(error));
+
+      setLoading(false);
     } catch (error) {
       console.error("Error fetching users:", error);
     }
   };
 
   useEffect(() => {
+    if (keyword !== '') {
       fetchProducts();
+    }
   }, [value, discount, rating]);
 
   return (
@@ -218,125 +242,40 @@ export default function DealFinder() {
           <div className="col-sm-9 dealListingSection">
             <div class="row d-flex align-items-center">
               <div className="d-flex col-sm-6">
-                <h4>All deals</h4>
-                <p className="ms-2 result-span">128 results</p>
+                {data && <h4>All deals</h4>}
+                {data && <p className="ms-2 result-span">{data.products.length} results</p>}
               </div>
-              <div className="col-sm-6">
+              {data && <div className="col-sm-6">
                 <ButtonGroup size="small" variant="contained" aria-label="outlined button group" className="sort-btn float-end">
                   <Button className="bg-white no-border"><FiGrid className="text-dark" /></Button>
                   <Button className="bg-white"><IoIosList className="text-dark" /></Button>
                 </ButtonGroup>
-              </div>
+              </div>}
             </div>
             <div className="row d-flex align-items-center dealListing mt-3">
-              <div className="card col-sm-4">
-                <img src="..." class="card-img-top" alt="..." />
-                <div className="card-body">
-                  <h5 className="card-title fs-17">Card title</h5>
-                  <div className='d-flex mt-3'>
-                    <Rating defaultValue={1} max={1} size='small' /><span className='rating-text ms-2'>4.8 (2.4k)</span>
-                  </div>
-                  <div className='d-flex mt-3'>
-                    <h5>₹399</h5>
-                    <span className='ms-4' style={{ color: "#6b7770" }}><s>₹499</s></span>
-                  </div>
-                  <div>
-                    <span class="disc-text">Save ₹100</span>
-                  </div>
-                  <Button className="mt-3 w-100 goto-store">Go to Amazon</Button>
-                </div>
-              </div>
-              <div className="card col-sm-4">
-                <img src="..." class="card-img-top" alt="..." />
-                <div className="card-body">
-                  <h5 className="card-title">Card title</h5>
-                  <p className="card-text">Some quick example text</p>
-                  <Button href="#" className="btn btn-primary">Go somewhere</Button>
-                </div>
-              </div>
-              <div className="card col-sm-4">
-                <img src="..." class="card-img-top" alt="..." />
-                <div className="card-body">
-                  <h5 className="card-title">Card title</h5>
-                  <p className="card-text">Some quick example text</p>
-                  <Button href="#" className="btn btn-primary">Go somewhere</Button>
-                </div>
-              </div>
-              <div className="card col-sm-4">
-                <img src="..." class="card-img-top" alt="..." />
-                <div className="card-body">
-                  <h5 className="card-title">Card title</h5>
-                  <p className="card-text">Some quick example text</p>
-                  <Button className="btn btn-primary">Go somewhere</Button>
-                </div>
-              </div>
-              <div className="card col-sm-4">
-                <img src="..." class="card-img-top" alt="..." />
-                <div className="card-body">
-                  <h5 className="card-title">Card title</h5>
-                  <p className="card-text">Some quick example text</p>
-                  <Button href="#" className="btn btn-primary">Go somewhere</Button>
-                </div>
-              </div>
-              <div className="card col-sm-4">
-                <img src="..." class="card-img-top" alt="..." />
-                <div className="card-body">
-                  <h5 className="card-title">Card title</h5>
-                  <p className="card-text">Some quick example text</p>
-                  <Button href="#" className="btn btn-primary">Go somewhere</Button>
-                </div>
-              </div>
-              <div className="card col-sm-4">
-                <img src="..." class="card-img-top" alt="..." />
-                <div className="card-body">
-                  <h5 className="card-title">Card title</h5>
-                  <p className="card-text">Some quick example text</p>
-                  <Button className="btn btn-primary">Go somewhere</Button>
-                </div>
-              </div>
-              <div className="card col-sm-4">
-                <img src="..." class="card-img-top" alt="..." />
-                <div className="card-body">
-                  <h5 className="card-title">Card title</h5>
-                  <p className="card-text">Some quick example text</p>
-                  <Button href="#" className="btn btn-primary">Go somewhere</Button>
-                </div>
-              </div>
-              <div className="card col-sm-4">
-                <img src="..." class="card-img-top" alt="..." />
-                <div className="card-body">
-                  <h5 className="card-title">Card title</h5>
-                  <p className="card-text">Some quick example text</p>
-                  <Button href="#" className="btn btn-primary">Go somewhere</Button>
-                </div>
-              </div>
-              <div className="card col-sm-4">
-                <img src="..." class="card-img-top" alt="..." />
-                <div className="card-body">
-                  <h5 className="card-title">Card title</h5>
-                  <p className="card-text">Some quick example text</p>
-                  <Button className="btn btn-primary">Go somewhere</Button>
-                </div>
-              </div>
-              <div className="card col-sm-4">
-                <img src="..." class="card-img-top" alt="..." />
-                <div className="card-body">
-                  <h5 className="card-title">Card title</h5>
-                  <p className="card-text">Some quick example text</p>
-                  <Button href="#" className="btn btn-primary">Go somewhere</Button>
-                </div>
-              </div>
-              <div className="card col-sm-4">
-                <img src="..." class="card-img-top" alt="..." />
-                <div className="card-body">
-                  <h5 className="card-title">Card title</h5>
-                  <p className="card-text">Some quick example text</p>
-                  <Button href="#" className="btn btn-primary">Go somewhere</Button>
-                </div>
-              </div>
+              {!data && !loading && 
+                <div className='empty-div col-sm-11 br-12 d-flex align-items-center justify-content-center flex-column'>
+                  <div className="search-icon"><IoSearchOutline size={22} className="text-muted" /></div>
+                  <h3 className="mt-3">Find deals that fit your needs</h3>
+                  <span className="ml-30">Specify the item you're interested in</span>
+                  <span className="ml-30">Choose your preferences on the left, then select Find deals.</span>
+                  
+                </div>}
+              {loading && <BounceLoader size={50} className="bounce-loader" color='#237a50'/>}
+              {!loading && data && data.products.map(p =>
+                <ProductTile
+                  key={p.asin}
+                  imageUrl={p.image_url}
+                  title={p.title}
+                  rating={p.rating}
+                  reviewCount={p.review_count}
+                  effectivePrice={p.effective_price}
+                  originalPrice={p.original_price}
+                  effectiveDiscount={p.effective_discount_pct}
+                  dealScore={p.deal_score}
+                  productUrl={p.product_url}
+                />)}
             </div>
-            <span className="result-text float-start">Showing results 1-12 of 128 deals</span>
-            <Pagination count={10} variant="outlined" shape="rounded" className="float-end mt-3 page-buttons" color='primary' onChange={handlePageChange} />
           </div>
         </div>
       </div>

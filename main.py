@@ -5,8 +5,9 @@ import os
 from contextlib import asynccontextmanager
 
 import httpx
-from fastapi import FastAPI, HTTPException, Query, Response
+from fastapi import Depends, FastAPI, HTTPException, Query, Response
 from fastapi.middleware.gzip import GZipMiddleware
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 
 import config
@@ -117,8 +118,18 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(title="Amazon.in Deal Finder API", version=config.APP_VERSION, lifespan=lifespan)
 
+origins = [
+    "http://localhost:3000",
+    "https://localhost:3000",
+]
+
 # Enable GZip compression (>500 bytes) for ~75% wire size reduction
 app.add_middleware(GZipMiddleware, minimum_size=500)
+app.add_middleware(CORSMiddleware,
+    allow_origins=origins,
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"])
 
 
 @app.get("/api/version")
@@ -156,7 +167,7 @@ async def fetch_keepa_graph(asin: str, range_days: int = 365) -> bytes | None:
 
 @app.get("/api/search")
 async def api_search(
-    querySearch: QuerySearchDto
+    querySearch: QuerySearchDto = Depends()
 ):
     """Search for deals on Amazon.in."""
     if querySearch.min_discount > querySearch.max_discount:
@@ -280,4 +291,4 @@ app.mount("/", StaticFiles(directory=STATIC_DIR, html=True), name="static")
 
 if __name__ == "__main__":
     import uvicorn
-    uvicorn.run("main:app", host="0.0.0.0", port=8000, reload=True)
+    uvicorn.run("main:app", host="0.0.0.0", port=8000, reload=True, ssl_certfile="localhost+2.pem", ssl_keyfile="localhost+2-key.pem")

@@ -87,7 +87,7 @@ DISCOUNT_TIERS = [
 
 RATING_TIERS = [
     (3,"1318475031"),
-    (4,"1318475031")
+    (4,"1318476031")
 ]
 
 def get_discount_tier_node(min_discount: int) -> str | None:
@@ -109,8 +109,11 @@ def get_rating_tier_node(min_rating: int) -> str | None:
     For example, 40% maps to the 35% tier ('2665402031').
     Returns None if min_discount < 10.
     """
+    print("min rating:", min_rating)
     for threshold, node_id in RATING_TIERS:
-        if min_rating >= threshold:
+        print("threshold is :", threshold)
+        if min_rating == threshold:
+            print("selected node is:", node_id)
             return node_id
     return None
 
@@ -154,6 +157,7 @@ def build_search_url(
     if tier_node:
         params["rh"] = f"p_36:{query_search.min_price}00-{query_search.max_price}00,p_n_pct-off-with-tax:{tier_node},p_72:{rating_node}"
 
+    print(f"{config.AMAZON_BASE_URL}?{urlencode(params)}")
     return f"{config.AMAZON_BASE_URL}?{urlencode(params)}"
 
 
@@ -907,13 +911,13 @@ async def search_deals(
     top_products = filter_and_curate_deals(
         products,
         limit=config.TOP_DEALS_LIMIT,
-        query=query,
-        sort_by=sort_by,
+        query=query_search.query,
+        sort_by=query_search.sort_by,
     )
 
     result = {
-        "query": query,
-        "page": page,
+        "query": query_search.query,
+        "page": query_search.page,
         "products": top_products,
         "total_results": len(top_products),
         "cached": False,
