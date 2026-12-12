@@ -1,7 +1,42 @@
 import Button from '@mui/material/Button'
 import React from 'react'
+import { useEffect } from 'react'
+import ProductTile from '../../Components/ProductTile'
+import BounceLoader from "react-spinners/BounceLoader";
 
 export default function TopDeals() {
+  
+  const [category, setCategory] = React.useState("");
+  const [popularity, setPopularity] = React.useState("");
+  const [loading, setLoading] = React.useState("");
+  const [data, setData] = React.useState([]);
+
+  useEffect(() => {
+    async function fetchData() {
+    setLoading(true);
+    try {
+      const params = new URLSearchParams({
+        category: category,
+        min_discount: 40,
+        max_discount: 99,
+        sort_by: popularity
+      });
+
+      console.log(`https://localhost:8000//api/top-deals?${params}`)
+
+      await fetch(`https://localhost:8000/api/top-deals?${params}`, {
+        method: 'GET'
+      })
+        .then(response => response.json())
+        .then(json => setData(json))
+        .catch(error => console.error(error));
+
+      setLoading(false);
+    } catch (error) {
+      console.error("Error fetching users:", error);
+    }
+  }}, [category, popularity]);
+
   return (
     <>
       <div className="container dealListing">
@@ -57,6 +92,20 @@ export default function TopDeals() {
         <div className="row mt-4" id="deal-listing">
           <h2 className="deal-header">Best selling deals</h2>
         </div>
+        {loading && <BounceLoader size={50} className="bounce-loader" color='#237a50'/>}
+              {!loading && data && data.products.map(p =>
+                <ProductTile
+                  key={p.asin}
+                  imageUrl={p.image_url}
+                  title={p.title}
+                  rating={p.rating}
+                  reviewCount={p.review_count}
+                  effectivePrice={p.effective_price}
+                  originalPrice={p.original_price}
+                  effectiveDiscount={p.effective_discount_pct}
+                  dealScore={p.deal_score}
+                  productUrl={p.product_url}
+                />)}
       </div>
     </>
   )
