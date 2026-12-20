@@ -3,6 +3,7 @@ from datetime import datetime
 import logging
 import os
 from contextlib import asynccontextmanager
+from typing_extensions import Annotated
 
 import httpx
 from fastapi import Depends, FastAPI, HTTPException, Query, Response
@@ -167,7 +168,7 @@ async def fetch_keepa_graph(asin: str, range_days: int = 365) -> bytes | None:
 
 @app.get("/api/search")
 async def api_search(
-    querySearch: QuerySearchDto = Depends()
+    querySearch: Annotated[QuerySearchDto, Query()]
 ):
     """Search for deals on Amazon.in."""
     if querySearch.min_discount > querySearch.max_discount:
@@ -291,4 +292,4 @@ app.mount("/", StaticFiles(directory=STATIC_DIR, html=True), name="static")
 
 if __name__ == "__main__":
     import uvicorn
-    uvicorn.run("main:app", host="0.0.0.0", port=8000, reload=True, ssl_certfile="localhost+2.pem", ssl_keyfile="localhost+2-key.pem")
+    uvicorn.run("main:app", host="0.0.0.0", port=8000, reload=True)

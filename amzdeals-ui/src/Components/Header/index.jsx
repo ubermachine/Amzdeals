@@ -18,17 +18,17 @@ export default function Header() {
             </div>
         </div>
         <div className="col-sm-4 d-flex align-items-center">
-            <nav class="navbar navbar-expand-lg">
-              <div class="container-fluid">
-                <div class="collapse navbar-collapse" id="navbarNav">
-                  <ul class="navbar-nav">
-                    <li class="nav-item">
+            <nav className="navbar navbar-expand-lg">
+              <div className="container-fluid">
+                <div className="collapse navbar-collapse" id="navbarNav">
+                  <ul className="navbar-nav">
+                    <li className="nav-item">
                       <NavLink className="nav-link" aria-current="page" to="/">Home</NavLink>
                     </li>
                     <li class="nav-item">
                       <NavLink className="nav-link" to="/find-deal">Find a deal</NavLink>
                     </li>
-                    <li class="nav-item">
+                    <li className="nav-item">
                       <NavLink className="nav-link" to="/top-deals">Top Deals</NavLink>
                     </li>
                   </ul>

@@ -94,6 +94,7 @@ export default function DealFinder() {
     four: true,
     three: false
   });
+  const [debouncedValue, setDebouncedValue] = React.useState(value);
 
   const [keyword, setKeyword] = React.useState("");
   const [data, setData] = React.useState(null);
@@ -118,14 +119,14 @@ export default function DealFinder() {
     console.log("Discount:", discount);
     
     switch (discount) {
-      case "any":
-        return 0;
       case "10-25":
         return 10;
       case "25-50":
         return 25;
-      case "50+":
+      case "50-70":
         return 50;
+      case "70+":
+        return 70;
       default:
         return 0;
     }
@@ -146,9 +147,7 @@ export default function DealFinder() {
         sort_by: "bestsellers"
       });
 
-      console.log(`https://localhost:8000/api/search?${params}`)
-
-      await fetch(`https://localhost:8000/api/search?${params}`, {
+      await fetch(`/api/search?${params}`, {
         method: 'GET'
       })
         .then(response => response.json())
@@ -162,10 +161,18 @@ export default function DealFinder() {
   };
 
   useEffect(() => {
+    const handler = setTimeout(() => {
+      setDebouncedValue(value);
+    }, 500);
+
+    return () => clearTimeout(handler);
+  }, [value]);
+
+  useEffect(() => {
     if (keyword !== '') {
       fetchProducts();
     }
-  }, [value, discount, rating]);
+  }, [debouncedValue, discount, rating]);
 
   return (
     <>
@@ -178,7 +185,7 @@ export default function DealFinder() {
           <div className="col-sm-8 px-0">
             <form>
               <IoIosSearch />
-              <input className="pd-20" type="text" placeholder="Search products, brands or stores" onChange={(e) => setKeyword(e.target.value)} />
+              <input className="pd-20" type="text" placeholder="Search products, brands or stores" onChange={(e) => { e.preventDefault(); setKeyword(e.target.value); }} />
               <Button onClick={() => fetchProducts()}>Search deals</Button>
             </form>
           </div>
@@ -191,7 +198,13 @@ export default function DealFinder() {
         <div className="row mt-4">
           <div className="col-sm-2 filterSection">
             <span className="filter-title">Filters</span>
-            <Button className="float-end reset-btn" variant="outlined">Reset all</Button>
+            <Button className="float-end reset-btn" variant="outlined" onClick={() => {
+              setValue([0, 100000]);
+              setDiscount("10-25");
+              setRating({four: true,three: false});
+            }}>
+              Reset all
+            </Button>
             <hr style={{ opacity: 0.1 }} />
             <div className="filter-price mt-2">
               <span className="cat-title">Price Range</span>
@@ -213,10 +226,10 @@ export default function DealFinder() {
             <div className="filter-discounts mt-3">
               <span className="cat-title">Discount</span>
               <RadioGroup value={discount} onChange={handleDiscountChange} sx={{ '& .MuiSvgIcon-root': { fontSize: 14 } }} className="mt-2">
-                <FormControlLabel value="any" control={<Radio icon={<BpIcon />} checkedIcon={<BpCheckedIcon />} />} label="Any Discount" />
                 <FormControlLabel value="10-25" control={<Radio icon={<BpIcon />} checkedIcon={<BpCheckedIcon />} />} label="10% or more" />
                 <FormControlLabel value="25-50" control={<Radio icon={<BpIcon />} checkedIcon={<BpCheckedIcon />} />} label="25% or more" />
-                <FormControlLabel value="50+" control={<Radio icon={<BpIcon />} checkedIcon={<BpCheckedIcon />} />} label="50% or more" />
+                <FormControlLabel value="50-70" control={<Radio icon={<BpIcon />} checkedIcon={<BpCheckedIcon />} />} label="50% or more" />
+                <FormControlLabel value="70+" control={<Radio icon={<BpIcon />} checkedIcon={<BpCheckedIcon />} />} label="70% or more" />
               </RadioGroup>
             </div>
             <hr style={{ opacity: 0.1 }} />
@@ -240,17 +253,11 @@ export default function DealFinder() {
             <hr style={{ opacity: 0.1 }} />
           </div>
           <div className="col-sm-9 dealListingSection">
-            <div class="row d-flex align-items-center">
+            <div className="row d-flex align-items-center">
               <div className="d-flex col-sm-6">
                 {data && <h4>All deals</h4>}
                 {data && <p className="ms-2 result-span">{data.products.length} results</p>}
               </div>
-              {data && <div className="col-sm-6">
-                <ButtonGroup size="small" variant="contained" aria-label="outlined button group" className="sort-btn float-end">
-                  <Button className="bg-white no-border"><FiGrid className="text-dark" /></Button>
-                  <Button className="bg-white"><IoIosList className="text-dark" /></Button>
-                </ButtonGroup>
-              </div>}
             </div>
             <div className="row d-flex align-items-center dealListing mt-3">
               {!data && !loading && 

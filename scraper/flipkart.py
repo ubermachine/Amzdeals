@@ -14,6 +14,8 @@ from curl_cffi import requests
 import numpy as np
 import ollama
 
+from fastapi.concurrency import run_in_threadpool
+
 import config
 from cache.sqlite_cache import SearchCache, make_flipkart_cache_key
 from scraper.stealth import get_stealth_headers
@@ -919,7 +921,7 @@ def cosine_similarity(vec1, vec2):
         )
     )
 
-def create_amazon_embedding(amazon_product: dict):
+async def create_amazon_embedding(amazon_product: dict):
     
     product_text = f""" 
             Name {amazon_product['title']} ,
@@ -928,7 +930,7 @@ def create_amazon_embedding(amazon_product: dict):
             Rating {amazon_product['rating']},
             Product url {amazon_product['product_url']}
         """
-    response = ollama.embed(model="nomic-embed-text", input=product_text)
+    response = await run_in_threadpool(ollama.embed, model="nomic-embed-text", input=product_text)
     return response["embeddings"][0]
 
 def create_flipkart_embedding(flipkart_product: dict):
@@ -992,15 +994,13 @@ async def verify_product_against_flipkart(
         await cache.set_flipkart(cache_key, fallback_unverified)
         return fallback_unverified
 
-    amazon_embedding = create_amazon_embedding(amazon_product)
+    amazon_embedding = await create_amazon_embedding(amazon_product)
     
-    resp = ollama.embed(
-    model="nomic-embed-text",
-    input=[
+    resp = await run_in_threadpool(ollama.embed, model="nomic-embed-text", input=[
         create_flipkart_embedding(c)
         for c in candidates
-      ]
-    )
+      ])
+    
     
     candidate_embeddings = resp["embeddings"]
 
@@ -1062,85 +1062,3 @@ async def verify_product_against_flipkart(
     await cache.set_flipkart(cache_key, result)
     return result
 
-async def verify_product_against_flipkart_1(
-    amazon_product: dict,
-    session: requests.AsyncSession,
-    cache: SearchCache,
-) -> dict:
-    """Verify an Amazon product against Flipkart using entity disambiguation & +/-5% parity."""
-    asin = amazon_product.get("asin")
-    title = amazon_product.get("title", "")
-    amazon_price = (
-        amazon_product.get("effective_price")
-        or amazon_product.get("current_price")
-        or amazon_product.get("price")
-    )
-
-    fallback_unverified = {
-        "match_found": False,
-        "verdict": "unverified",
-        "is_deal": False,
-        "flipkart_price": None,
-        "flipkart_title": None,
-        "flipkart_url": None,
-        "match_confidence": 0.0,
-        "price_diff": 0.0,
-        "diff_pct": 0.0,
-    }
-
-    if not asin or not title or not amazon_price:
-        return fallback_unverified
-
-    cache_key = make_flipkart_cache_key(asin, title)
-
-    # 1. Check persistent SQLite cache
-    cached = await cache.get_flipkart(cache_key)
-    if cached is not None:
-        return cached
-
-    # 2. Extract signature & query Flipkart
-    sig = extract_product_signature(title)
-    if not sig.get("brand") and not sig.get("series") and not sig.get("models"):
-        # Generic white-label item with no brand or model -> skip external network request
-        await cache.set_flipkart(cache_key, fallback_unverified)
-        return fallback_unverified
-
-    candidates = await fetch_flipkart_candidates(sig["search_query"], session)
-
-    if not candidates:
-        await cache.set_flipkart(cache_key, fallback_unverified)
-        return fallback_unverified
-
-    # 3. Score candidates with 5-layer disambiguation (brand + model/series/specs match >= 55.0)
-    scored_candidates = []
-    for c in candidates:
-        score = score_flipkart_match(sig, amazon_price, c)
-        if score >= 55.0:
-            scored_candidates.append((score, c))
-
-    if not scored_candidates:
-        await cache.set_flipkart(cache_key, fallback_unverified)
-        return fallback_unverified
-
-    scored_candidates.sort(key=lambda x: x[0], reverse=True)
-    best_score, best_match = scored_candidates[0]
-
-    # 4. Classify cross-market verdict
-    verdict_info = classify_cross_market_verdict(amazon_price, best_match["price"])
-
-    result = {
-        "match_found": True,
-        "verdict": verdict_info["verdict"],
-        "is_deal": verdict_info["is_deal"],
-        "flipkart_price": best_match["price"],
-        "flipkart_title": best_match["title"],
-        "flipkart_url": best_match.get("url"),
-        "match_confidence": round(best_score, 1),
-        "price_diff": verdict_info.get("price_diff", 0.0),
-        "flipkart_savings": verdict_info.get("flipkart_savings", abs(verdict_info.get("price_diff", 0.0))),
-        "diff_pct": verdict_info.get("diff_pct", 0.0),
-    }
-
-    # 5. Persist to cache
-    await cache.set_flipkart(cache_key, result)
-    return result

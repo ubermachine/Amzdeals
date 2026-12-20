@@ -109,11 +109,9 @@ def get_rating_tier_node(min_rating: int) -> str | None:
     For example, 40% maps to the 35% tier ('2665402031').
     Returns None if min_discount < 10.
     """
-    print("min rating:", min_rating)
+
     for threshold, node_id in RATING_TIERS:
-        print("threshold is :", threshold)
         if min_rating == threshold:
-            print("selected node is:", node_id)
             return node_id
     return None
 
@@ -156,8 +154,7 @@ def build_search_url(
     rating_node = get_rating_tier_node(query_search.min_rating)
     if tier_node:
         params["rh"] = f"p_36:{query_search.min_price}00-{query_search.max_price}00,p_n_pct-off-with-tax:{tier_node},p_72:{rating_node}"
-
-    print(f"{config.AMAZON_BASE_URL}?{urlencode(params)}")
+    
     return f"{config.AMAZON_BASE_URL}?{urlencode(params)}"
 
 
@@ -633,7 +630,7 @@ async def search_category_deals(
             continue
 
         any_success = True
-        products = parse_search_results(html, category_name)
+        products = parse_search_results(html)
         if not products and page_num > 1:
             # Reached end of available results on Amazon
             break
@@ -868,7 +865,7 @@ async def search_deals(
         }
 
     # Parse
-    products = parse_search_results(html, query_search.query)
+    products = parse_search_results(html)
 
     for p in products:
         d = p.get("effective_discount_pct") or p.get("discount_pct") or 0

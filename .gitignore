@@ -6,6 +6,9 @@ __pycache__/
 # C extensions
 *.so
 
+#private keys
+*.pem
+
 # Distribution / packaging
 .Python
 build/

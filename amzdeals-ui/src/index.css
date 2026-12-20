@@ -275,7 +275,7 @@ code {
     #f8f8f8 0%,
     #eef3e9 25%
   );
-    width: 270px;
+    width: auto;
     height: 200px;
     justify-content: center;
     align-items: center;
@@ -364,21 +364,24 @@ code {
 .category-pill {
     flex-shrink: 0;
     width: auto;
-    border: 1px solid #237a50;
-    border-radius: 24px;
-    padding: 0.6rem 1.4rem;
-    font-size: 0.9rem;
-    font-weight: 500;
+    border: 1px solid #237a50 !important;
+    background: #f7f5f9 !important;
+    font-family: var(--font-family) !important;
+    color: var(--text-secondary)
+#a0a0b0 !important;
+    border-radius: 24px !important;
+    padding: 0.6rem 1.4rem !important;
+    font-size: 0.9rem !important;
+    font-weight: 500 !important;
     cursor: pointer;
-    transition: var(--transition);
-    font-family: var(--font-family);
-    white-space: nowrap;
+    transition: var(--transition) !important;
+    white-space: nowrap !important;
 }
 
 .category-pill.active {
-    background: #237a50;
-    color: white;
-    border-color: #237a50;
+    background: #237a50 !important;
+    color: white !important;
+    border-color: #237a50 !important;
 }
 
 .sort-wrapper, .price-wrapper {
@@ -403,30 +406,30 @@ code {
 }
 
 .sort-pill.active, .price-pill.active {
-    background: #eef3e9;
-    color: #237a50;
-    border-color: #237a50;
-    font-weight: 600;
+    background: #eef3e9 !important;
+    color: #237a50 !important;
+    border-color: #237a50 !important;
+    font-weight: 600 !important;
 }
 
 .sort-pill, .price-pill {
-    background: #f7f5f9;
+    background: #f7f5f9 !important;
     color: var(--text-secondary)
-#a0a0b0
+#a0a0b0 !important
 ;
-    border: 1px solid #237a50;
-    border-radius: 20px;
-    padding: 0.35rem 0.85rem;
-    font-size: 0.82rem;
-    font-weight: 500;
+    border: 1px solid #237a50 !important;
+    border-radius: 20px !important;
+    padding: 0.35rem 0.85rem !important;
+    font-size: 0.82rem !important;
+    font-weight: 500 !important;
     cursor: pointer;
-    transition: var(--transition);
-    font-family: var(--font-family);
-    display: inline-flex;
-    align-items: center;
-    gap: 0.35rem;
-    user-select: none;
-    width: auto;
+    transition: var(--transition) !important;
+    font-family: var(--font-family) !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 0.35rem !important;
+    user-select: none !important;
+    width: auto !important;
 }
 
 .deal-header{
@@ -460,4 +463,8 @@ code {
     background-color: #000;
     color: white;
     z-index: 2;
+}
+
+.top-deal-items{
+  gap: 60px;
 }
