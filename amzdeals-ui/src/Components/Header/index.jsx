@@ -1,7 +1,5 @@
-import React from 'react'
+import React from 'react';
 import { RiPriceTag3Line } from "react-icons/ri";
-import { IoIosSearch } from 'react-icons/io'
-import Button from '@mui/material/Button'
 import { NavLink } from 'react-router-dom';
 
 export default function Header() {
@@ -12,10 +10,6 @@ export default function Header() {
             <h3 className="header-title">dealwise</h3>
         </div>
         <div className="col-sm-6 d-flex justify-content-center">
-            <div className="headerSearch ml-3 mr-3">
-              <Button><IoIosSearch /></Button>
-              <input type="text" placeholder="Search for product, brand" />  
-            </div>
         </div>
         <div className="col-sm-4 d-flex align-items-center">
             <nav className="navbar navbar-expand-lg">

@@ -14,10 +14,7 @@ import FormControl from '@mui/material/FormControl';
 import CurrencyInput from 'react-currency-input-field';
 import FormGroup from '@mui/material/FormGroup';
 import Checkbox from '@mui/material/Checkbox';
-import ButtonGroup from '@mui/material/ButtonGroup';
 
-import { FiGrid } from "react-icons/fi";
-import { IoIosList } from "react-icons/io";
 import { useEffect} from "react";
 import ProductTile from '../../Components/ProductTile';
 import { BounceLoader } from "react-spinners"
@@ -132,6 +129,12 @@ export default function DealFinder() {
     }
   }
 
+  const handleKeyDown = (e) => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      fetchProducts();
+    }
+  };
 
   const fetchProducts = async () => {
     setLoading(true);
@@ -185,7 +188,7 @@ export default function DealFinder() {
           <div className="col-sm-8 px-0">
             <form>
               <IoIosSearch />
-              <input className="pd-20" type="text" placeholder="Search products, brands or stores" onChange={(e) => { e.preventDefault(); setKeyword(e.target.value); }} />
+              <input className="pd-20" type="text" placeholder="Search products, brands or stores" onChange={(e) => { setKeyword(e.target.value) }} onKeyDown={handleKeyDown} />
               <Button onClick={() => fetchProducts()}>Search deals</Button>
             </form>
           </div>

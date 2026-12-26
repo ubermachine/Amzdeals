@@ -253,7 +253,7 @@ code {
 
 .disc-text{
   color: #237a50;
-  font-size: 14px;
+  font-size: 12px;
   font-weight: 700;
 }
 
@@ -452,8 +452,8 @@ code {
 .deal-score-badge {
     position: absolute;
     top: 1rem;
-    width: 44px;
-    height: 44px;
+    width: 38px;
+    height: 38px;
     border-radius: 50%;
     display: flex;
     align-items: center;
